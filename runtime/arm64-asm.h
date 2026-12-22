@@ -101,7 +101,8 @@
 #   define AuthenticateLR
 #endif
 
-#if __has_feature(ptrauth_calls)
+// OBJC_ASM_PTRAUTH_CALLS: for compilers that assemble these instructions but lack the feature.
+#if __has_feature(ptrauth_calls) || OBJC_ASM_PTRAUTH_CALLS
 // JOP
 
 .macro TailCallFunctionPointer

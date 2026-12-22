@@ -137,14 +137,14 @@ if (APPLE_ARCH_64BIT STREQUAL "arm64")
 	# built with pointer authentication (TailCallBlockInvoke is braa) fixes it, so /usr/lib/libobjc-trampolines.dylib
 	# is a fat file: the arm64 slice is the library built above, unchanged, and an arm64e slice is added.
 	#
-	# The arm64e slice is compiled as arm64 with pointer authentication of calls switched on, not with
+	# The arm64e slice is compiled as arm64 with authenticated calls in arm64-asm.h switched on, not with
 	# -arch arm64e: clang stamps an arm64e object with a versioned-ABI subtype that the in-tree ld64 rejects, and the
 	# object has no data, so nothing else needs arm64e. ld64 links it as arm64e with -force_cpusubtype_ALL, which stamps the
-	# slice arm64e without a pointer authentication ABI version. Only -fptrauth-calls matters: the slice's one authenticated
-	# instruction is the braa in TailCallBlockInvoke.
+	# slice arm64e without a pointer authentication ABI version. The slice's one authenticated instruction is the braa
+	# in TailCallBlockInvoke. A macro selects it because clang before 19 has no -fptrauth-calls.
 	add_library(objc-trampolines-arm64e-obj OBJECT objc-blocktramps-arm64.S)
 	set_property(TARGET objc-trampolines-arm64e-obj APPEND_STRING PROPERTY COMPILE_FLAGS
-		" -B ${CMAKE_BINARY_DIR}/src/external/cctools-port/cctools/misc/ -arch ${APPLE_ARCH_64BIT} -Xclang -fptrauth-calls")
+		" -B ${CMAKE_BINARY_DIR}/src/external/cctools-port/cctools/misc/ -arch ${APPLE_ARCH_64BIT} -DOBJC_ASM_PTRAUTH_CALLS=1")
 
 	set(OBJC_TRAMPOLINES_ARM64E "${CMAKE_CURRENT_BINARY_DIR}/libobjc-trampolines-arm64e.dylib")
 	set(OBJC_TRAMPOLINES_FAT "${CMAKE_CURRENT_BINARY_DIR}/libobjc-trampolines-fat.dylib")
